@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Basic Calculator</title>
+
+<style>
+    body {
+        background: #141414;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+
+    .calculator {
+        background: #1f1f1f;
+        padding: 20px;
+        border-radius: 20px;
+        width: 300px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.5);
+    }
+
+    #display {
+        width: 100%;
+        height: 60px;
+        margin-bottom: 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 2rem;
+        text-align: right;
+        padding: 10px;
+        background: #000;
+        color: #0f0;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 20px;
+        font-size: 1.4rem;
+        border: none;
+        background: #333;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn:hover {
+        background: #444;
+    }
+
+    .operator {
+        background: #ff9500;
+    }
+
+    .operator:hover {
+        background: #e08700;
+    }
+
+    .function {
+        background: #555;
+    }
+
+    .equals {
+        background: #28a745;
+    }
+
+    .equals:hover {
+        background: #218838;
+    }
+
+    .zero {
+        grid-column: span 2;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" disabled />
+    <div class="buttons">
+        <button class="btn function" data-key="C">C</button>
+        <button class="btn function" data-key="Backspace">⌫</button>
+        <button class="btn operator" data-key="/">÷</button>
+        <button class="btn operator" data-key="*">×</button>
+
+        <button class="btn" data-key="7">7</button>
+        <button class="btn" data-key="8">8</button>
+        <button class="btn" data-key="9">9</button>
+        <button class="btn operator" data-key="-">−</button>
+
+        <button class="btn" data-key="4">4</button>
+        <button class="btn" data-key="5">5</button>
+        <button class="btn" data-key="6">6</button>
+        <button class="btn operator" data-key="+">+</button>
+
+        <button class="btn" data-key="1">1</button>
+        <button class="btn" data-key="2">2</button>
+        <button class="btn" data-key="3">3</button>
+        <button class="btn equals" data-key="Enter">=</button>
+
+        <button class="btn zero" data-key="0">0</button>
+        <button class="btn" data-key=".">.</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll(".btn");
+
+    function inputValue(value) {
+        if (value === "C") {
+            display.value = "";
+            return;
+        }
+
+        if (value === "Backspace") {
+            display.value = display.value.slice(0, -1);
+            return;
+        }
+
+        if (value === "Enter") {
+            calculate();
+            return;
+        }
+
+        display.value += value;
+        livePreview();
+    }
+
+    function livePreview() {
+        try {
+            if (display.value.trim() !== "") {
+                const result = eval(display.value);
+                if (!isNaN(result)) {
+                    display.style.color = "#0f0";
+                }
+            }
+        } catch {
+            display.style.color = "#f00";
+        }
+    }
+
+    function calculate() {
+        try {
+            display.value = eval(display.value);
+            display.style.color = "#0f0";
+        } catch {
+            display.value = "Error";
+        }
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            const value = button.getAttribute("data-key");
+            inputValue(value);
+        });
+    });
+
+    document.addEventListener("keydown", (e) => {
+        const allowedKeys = "0123456789+-*/.";
+
+        if (allowedKeys.includes(e.key)) {
+            inputValue(e.key);
+        } else if (e.key === "Enter" || e.key === "Backspace") {
+            inputValue(e.key);
+        } else if (e.key === "c" || e.key === "C") {
+            inputValue("C");
+        }
+    });
+</script>
+
+</body>
+</html>
